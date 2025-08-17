@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Cartão Luiza</title>
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #e0f0ff;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* Header Magalu */
+.header {
+    background-color: #b0d1ff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+    flex-shrink: 0;
+}
+.header img { max-height: 60px; }
+
+/* Container do Quiz centralizado */
+.main-content {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+/* Quiz container */
+.quiz-container {
+    background: #fff;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+    padding: 20px 25px;
+    width: 100%;
+    max-width: 500px;
+    text-align: center;
+}
+
+/* Título e Logo */
+h1 { color: #0055b8; margin: 10px 0; font-size:1.8rem; }
+.logo { max-width: 120px; margin: 10px auto; display:block; }
+
+/* Quiz e controles */
+.progress-bar { height: 10px; background-color: #d0e7ff; border-radius: 5px; overflow: hidden; margin-bottom: 10px; }
+.progress-bar-fill { height: 100%; background-color: #0055b8; width: 0%; transition: width 0.3s ease; }
+.question { font-size: 1.1rem; margin-bottom: 10px; }
+.counter { font-size:0.9rem; color:#333; margin-bottom:5px;}
+.options button { display: block; width: 100%; margin: 6px 0; padding: 8px; border: none; border-radius: 8px; font-size: 1rem; cursor: pointer; background-color: #e0f0ff; transition: 0.3s; }
+.options button.correct { background-color: #4CAF50; color: white; }
+.options button.wrong { background-color: #f44336; color: white; }
+.controls { display: flex; justify-content: space-between; margin-top: 10px; }
+.control-btn { background-color: #0055b8; color: white; border: none; padding: 8px 15px; border-radius: 8px; cursor: pointer; font-size: 1rem; min-width: 80px; }
+.control-btn:hover { background-color: #003f7f; }
+.hidden { display: none; }
+.score { font-size: 1.2rem; margin-top: 10px; color: #0055b8; font-weight:bold; }
+
+/* Footer com fundo escuro */
+.footer {
+    background-color: #001f3f; /* azul bem escuro */
+    color: white;
+    text-align: center;
+    padding: 10px 0;
+    font-size: 0.9rem;
+    font-weight: 300;
+}
+
+/* Roleta */
+.wheel-container { margin-top: 10px; position:relative; }
+.wheel { width: 220px; height: 220px; border-radius:50%; margin:0 auto; position:relative; overflow:hidden; border:4px solid #003366; transition: transform 5s cubic-bezier(.17,.67,.83,.67); background: #0073e6; }
+.segment { position:absolute; width:50%; height:50%; top:50%; left:50%; transform-origin:0% 0%; display:flex; justify-content:center; align-items:center; font-size:0.9rem; color:#fff; font-weight:bold; }
+.pointer { font-size:30px; color:red; margin-bottom:5px; }
+#winnerMessage { display:none; font-size:1.2rem; color:#0055b8; font-weight:bold; margin-top:5px; text-shadow:1px 1px 3px #0055b8; animation: pop 1s ease-out forwards; }
+@keyframes pop {0% {transform:scale(0.5); opacity:0;}50% {transform:scale(1.2); opacity:1;}100% {transform:scale(1); opacity:1;}}
+
+.brinde-text { font-size:1.3rem; color:#0055b8; margin-bottom:5px; font-weight:bold; text-align:center; }
+
+/* Botões */
+#spinBtn, #startBtn { background:#0055b8; color:white; border:none; padding:10px 20px; border-radius:8px; cursor:pointer; transition:0.3s; display:block; margin:10px auto 0 auto; }
+#spinBtn:hover, #startBtn:hover{background:#003f7f;}
+#restartBtn { margin-top:10px; background:#3399ff; color:white; font-size:0.8rem; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; float:right;}
+#restartBtn:hover{background:#0073e6;}
+</style>
+</head>
+<body>
+
+<!-- Header fixo com logo Magalu -->
+<div class="header">
+    <img src="https://logodownload.org/wp-content/uploads/2014/06/magalu-logo.png" alt="Magalu">
+</div>
+
+<div class="main-content">
+    <div class="quiz-container">
+        <!-- Tela Inicial -->
+        <div id="startScreen">
+            <h1>Quiz do Cartão Luiza</h1>
+            <img src="https://i.imgur.com/XLgfFdv.png" alt="Cartão Luiza" class="logo">
+            <button id="startBtn">Começar</button>
+        </div>
+
+        <!-- Quiz -->
+        <div id="quizSection" class="hidden">
+            <h1>Quiz do Cartão Luiza</h1>
+            <img src="https://i.imgur.com/XLgfFdv.png" alt="Cartão Luiza" class="logo">
+            <div class="progress-bar"><div class="progress-bar-fill" id="progress"></div></div>
+            <div class="counter" id="counter"></div>
+            <div id="quiz"></div>
+            <div class="controls">
+                <button id="prevBtn" class="control-btn hidden">Voltar</button>
+                <button id="nextBtn" class="control-btn hidden">Próxima</button>
+            </div>
+            <div id="score" class="score hidden"></div>
+        </div>
+
+        <!-- Roleta -->
+        <div class="wheel-container hidden" id="wheelContainer">
+            <h1>Quiz do Cartão Luiza</h1>
+            <img src="https://i.imgur.com/XLgfFdv.png" alt="Cartão Luiza" class="logo">
+            <div id="winnerMessage"></div>
+            <div class="brinde-text">Brinde</div>
+            <div class="pointer" id="pointer">&#9660;</div>
+            <div class="wheel" id="wheel">
+                <div class="segment" style="transform:rotate(0deg); background:#0073e6;">🍫<span>KitKat</span></div>
+                <div class="segment" style="transform:rotate(90deg); background:#3399ff;">🍬<span>Trufa</span></div>
+                <div class="segment" style="transform:rotate(180deg); background:#66ccff;">🍫<span>Barra</span></div>
+                <div class="segment" style="transform:rotate(270deg); background:#0099ff;">🤗<span>Abraço do Andrews</span></div>
+            </div>
+            <div id="prizeText" class="score" style="margin-top:10px;"></div>
+            <button id="spinBtn">GIRAR</button>
+            <button id="restartBtn" onclick="location.reload()">Recomeçar</button>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<div class="footer">
+    A experiência faz toda a diferença!
+</div>
+
+<script>
+// Lógica do Quiz e Roleta
+const startScreen = document.getElementById('startScreen');
+const startBtn = document.getElementById('startBtn');
+const quizSection = document.getElementById('quizSection');
+const quizEl = document.getElementById('quiz');
+const nextBtn = document.getElementById('nextBtn');
+const prevBtn = document.getElementById('prevBtn');
+const scoreEl = document.getElementById('score');
+const progressFill = document.getElementById('progress');
+const wheelContainer = document.getElementById('wheelContainer');
+const wheel = document.getElementById('wheel');
+const spinBtn = document.getElementById('spinBtn');
+const winnerMessage = document.getElementById('winnerMessage');
+const prizeText = document.getElementById('prizeText');
+
+const quizData=[
+    {question:"Qual é o valor da taxa mensal para receber SMS de Proteção no Cartão Luiza?", options:["R$ 5,99","R$ 7,99","R$ 7,49","Gratuito"], answer:1},
+    {question:"Qual é o valor da anuidade mensal do Cartão Luiza e o valor total ao ano?", options:["R$ 14,99 (R$ 189,88)","R$ 14,99 (R$ 179,88)","R$ 13,99 (R$ 167,88)","R$ 14,99 (R$ 199,88)"], answer:1},
+    {question:"Quais são os critérios necessários para o cliente solicitar o Cartão Ouro Magalu?", options:["Ter nome limpo e 2.200 em compras quitadas em até 5 anos","Ter feito 5 compras e limite de crédito acima de R$ 2.200","Ter feito 5 compras quitadas e ter acumulado R$ 2.200 em até 3 anos","Ter um cartão adicional e ter gasto acima de R$ 2.000"], answer:2},
+    {question:"Quando o cliente solicita um cartão adicional, o limite de crédito:", options:["Aumenta automaticamente","É dividido(compartilhado) entre os cartões","Não se altera","É exclusivo para o adicional"], answer:1},
+    {question:"O valor do serviço de SMS (R$ 7,99) é cobrado do limite do cliente no ato da formalização do cartão?", options:["Sim","Não"], answer:1},
+    {question:"Se o cliente tem R$ 1.000 de limite, e você vender o Super Protegido, qual será o valor debitado do limite do cliente?", options:["R$ 16,90","R$ 200,00","R$ 202,80","R$ 16,00"], answer:2},
+    {question:"Se o cliente tem disponível R$ 20 de limite, é possível vender o Super Protegido?", options:["Sim","Não, pois não tem limite suficiente"], answer:0}
+];
+
+let currentQuestion=0;
+let score=0;
+
+function loadQuestion(){
+    const q=quizData[currentQuestion];
+    let optionsHtml='';
+    q.options.forEach((opt,i)=>{optionsHtml+=`<button onclick="selectAnswer(this,${i})">${opt}</button>`;});
+    quizEl.innerHTML=`<div class="counter">Pergunta ${currentQuestion+1} de ${quizData.length}</div><div class="question">${q.question}</div><div class="options">${optionsHtml}</div>`;
+    nextBtn.classList.add('hidden');
+    if(currentQuestion===0) prevBtn.classList.add('hidden'); else prevBtn.classList.remove('hidden');
+    progressFill.style.width=((currentQuestion+1)/quizData.length*100)+'%';
+}
+
+function selectAnswer(button,index){
+    const q=quizData[currentQuestion];
+    const buttons=document.querySelectorAll('.options button');
+    buttons.forEach(btn=>btn.disabled=true);
+    if(index===q.answer){button.classList.add('correct');score++;} else{button.classList.add('wrong'); buttons[q.answer].classList.add('correct');}
+    nextBtn.classList.remove('hidden');
+}
+
+nextBtn.addEventListener('click',()=>{
+    currentQuestion++;
+    if(currentQuestion<quizData.length){loadQuestion();}
+    else{
+        quizSection.classList.add('hidden');
+        winnerMessage.style.display='block';
+        winnerMessage.textContent=`PARABÉNS! Você acertou ${score} de ${quizData.length} perguntas!`;
+        wheelContainer.classList.remove('hidden');
+    }
+});
+
+prevBtn.addEventListener('click',()=>{if(currentQuestion>0){currentQuestion--; loadQuestion();}});
+startBtn.addEventListener('click',()=>{startScreen.classList.add('hidden'); quizSection.classList.remove('hidden'); loadQuestion();});
+
+spinBtn.addEventListener('click',()=>{
+    const prizes = ["KitKat","Trufa","Barra","Abraço do Andrews"];
+    const segmentCount = prizes.length;
+    const segmentAngle = 360 / segmentCount;
+    const randomIndex = Math.floor(Math.random() * segmentCount);
+    const stopAngle = 270 - (randomIndex * segmentAngle + segmentAngle/2);
+    const rotateDeg = 360*5 + stopAngle;
+    wheel.style.transition = 'transform 5s cubic-bezier(.17,.67,.83,.67)';
+    wheel.style.transform = `rotate(${rotateDeg}deg)`;
+    spinBtn.disabled = true;
+    setTimeout(()=>{
+        prizeText.textContent = `Você ganhou: ${prizes[randomIndex]} 🎉`;
+    },5000);
+});
+</script>
+</body>
+</html>
